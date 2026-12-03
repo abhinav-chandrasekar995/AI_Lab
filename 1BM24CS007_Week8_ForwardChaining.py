@@ -9,6 +9,9 @@ def unify(x, y, theta):
         return theta
 
     if isinstance(x, tuple) and isinstance(y, tuple):
+        if len(x) != len(y):
+            return None
+
         for a, b in zip(x, y):
             theta = unify(a, b, theta)
             if theta is None:
@@ -28,14 +31,18 @@ def substitute(x, theta):
     return x
 
 
-def match(premises, facts, theta={}):
+def match(premises, facts, theta=None):
+    if theta is None:
+        theta = {}
+
     if not premises:
         return [theta]
 
     results = []
 
     for fact in facts:
-        t = unify(substitute(premises[0], theta), fact, theta.copy())
+        t = unify(substitute(premises[0], theta),
+                  fact, theta.copy())
 
         if t is not None:
             results += match(premises[1:], facts, t)
@@ -44,6 +51,12 @@ def match(premises, facts, theta={}):
 
 
 def FOL_FC_ASK(KB, query):
+
+    # Check existing facts
+    for fact in KB["facts"]:
+        if unify(query, fact, {}) is not None:
+            return True
+
     while True:
         new = set()
 
